@@ -1,0 +1,458 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>嘉里香港街馬 2025 - Race Results</title>
+    <!-- Google Fonts: Roboto for a clean, modern look -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for a vibrant theme */
+        :root {
+            --bg-dark: #1a1a2e; /* Deep purple-blue background */
+            --card-bg: #22223b; /* Slightly lighter card background */
+            --text-light: #e0e0e0; /* Light grey text */
+            --accent-blue: #00bcd4; /* Vibrant cyan for titles/highlights */
+            --accent-green: #8bc34a; /* Lively lime green for key results */
+            --accent-orange: #ff9800; /* Bright orange for section headers/dividers */
+            --shadow-color: rgba(0, 0, 0, 0.4); /* Dark shadow for depth */
+        }
+
+        /* Basic body styling */
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align content to the top */
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            line-height: 1.6;
+        }
+
+        /* Main container for the results card */
+        .container {
+            width: 100%;
+            max-width: 900px; /* Increased max-width for better display on larger screens */
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            padding: 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 25px; /* Spacing between sections */
+        }
+
+        /* Header styling */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: var(--accent-blue);
+            margin: 0;
+            font-weight: 700;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+            line-height: 1.2;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: var(--text-light);
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        /* Section titles */
+        .section-title {
+            font-size: 1.6em;
+            color: var(--accent-orange);
+            border-bottom: 2px solid var(--accent-orange);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        /* Grid layouts for information display */
+        .info-grid, .results-grid, .rankings-grid, .splits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsive columns */
+            gap: 20px 30px; /* Vertical and horizontal gap */
+        }
+
+        /* Individual information item styling */
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-item label {
+            font-size: 0.9em;
+            color: var(--text-light);
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        .info-item .value {
+            font-size: 1.1em;
+            font-weight: 500;
+            color: var(--text-light);
+            word-break: break-word; /* Prevents long text from overflowing */
+        }
+
+        /* Specific styling for race results (larger, green text) */
+        .results-grid .info-item:first-child .value, /* Gun Time */
+        .results-grid .info-item:nth-child(2) .value { /* Net Time */
+            font-size: 1.8em;
+            color: var(--accent-green);
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        .results-grid .info-item .value { /* General for other results like Pace/Speed */
+            color: var(--accent-green);
+        }
+
+        /* Specific styling for rankings (blue text) */
+        .rankings-grid .value {
+            color: var(--accent-blue);
+        }
+        
+        /* Split item styling */
+        .split-item {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            border-left: 3px solid var(--accent-orange); /* Accent border */
+        }
+        
+        .split-item label {
+            font-size: 1em;
+            color: var(--accent-orange);
+            font-weight: 500;
+        }
+
+        .split-item .value { /* For descriptive text, e.g., "Split: 00:39:22 (from start)" */
+            font-size: 1.1em;
+            color: var(--text-light);
+            font-weight: 400;
+        }
+        
+        .split-item .time-value { /* For actual timestamp values */
+             font-size: 1.2em;
+             font-weight: 600;
+             color: var(--accent-green);
+        }
+
+        /* Footer styling */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.85em;
+            color: var(--text-light);
+            opacity: 0.6;
+        }
+
+        /* Message for user (e.g., loading, error, or no bib) */
+        #message {
+            text-align: center;
+            font-size: 1.5em;
+            color: var(--accent-blue);
+            margin-top: 50px;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px var(--shadow-color);
+            display: none; /* Hidden by default */
+        }
+        #message.error {
+            color: #f44336; /* Red for errors */
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .section-title {
+                font-size: 1.4em;
+                margin-bottom: 15px;
+            }
+
+            /* Stack all grid columns on smaller screens */
+            .info-grid, .results-grid, .rankings-grid, .splits-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .results-grid .info-item:first-child .value,
+            .results-grid .info-item:nth-child(2) .value {
+                font-size: 1.5em;
+            }
+        }
+
+        @media (min-width: 769px) {
+            /* On medium screens and up, allow grids to have multiple columns */
+            .info-grid, .results-grid, .rankings-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+            .splits-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>嘉里香港街馬 2025</h1>
+            <p>KERRY HONG KONG STREETATHON 2025</p>
+        </header>
+
+        <div id="message" class="container"></div> <!-- Message display area -->
+
+        <div id="results-content" style="display: none;"> <!-- Content hidden until data is loaded -->
+            <section>
+                <h2 class="section-title">Participant Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Name</label>
+                        <span class="value" id="participant-name"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Bib Number</label>
+                        <span class="value" id="bib-number"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Event Category</label>
+                        <span class="value" id="event-category"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Gender</label>
+                        <span class="value" id="gender"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Age Group</label>
+                        <span class="value" id="age-group"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-title">Race Results</h2>
+                <div class="results-grid">
+                    <div class="info-item">
+                        <label>Gun Time</label>
+                        <span class="value" id="gun-time"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Net Time</label>
+                        <span class="value" id="net-time"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Pace</label>
+                        <span class="value" id="pace"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Speed</label>
+                        <span class="value" id="speed"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-title">Rankings</h2>
+                <div class="rankings-grid">
+                    <div class="info-item">
+                        <label>Overall Gun Rank</label>
+                        <span class="value" id="overall-gun-rank"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Overall Net Rank</label>
+                        <span class="value" id="overall-net-rank"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Gender Gun Rank</label>
+                        <span class="value" id="gender-gun-rank"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Gender Net Rank</label>
+                        <span class="value" id="gender-net-rank"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Age Group Gun Rank</label>
+                        <span class="value" id="age-group-gun-rank"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>Age Group Net Rank</label>
+                        <span class="value" id="age-group-net-rank"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-title">Checkpoints & Times</h2>
+                <div class="splits-grid">
+                    <div class="split-item">
+                        <label>Start Time (Actual)</label>
+                        <span class="time-value" id="start-actual-time"></span>
+                    </div>
+                    <div class="split-item">
+                        <label>7.2km Checkpoint</label>
+                        <span class="value" id="7-2km-split-time"></span>
+                        <span class="time-value" id="7-2km-actual-time"></span>
+                    </div>
+                    <div class="split-item">
+                        <label>Finish Time (Actual)</label>
+                        <span class="time-value" id="finish-actual-time"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer">
+            <p>&copy; 2025 Kerry Hong Kong Streetathon. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Helper function to show messages to the user
+        function showMessage(msg, isError = false) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = msg;
+            messageDiv.style.display = 'block';
+            if (isError) {
+                messageDiv.classList.add('error');
+            } else {
+                messageDiv.classList.remove('error');
+            }
+            document.getElementById('results-content').style.display = 'none'; // Hide results
+        }
+
+        // Helper function to hide messages
+        function hideMessage() {
+            const messageDiv = document.getElementById('message');
+            messageDiv.style.display = 'none';
+            messageDiv.classList.remove('error');
+            document.getElementById('results-content').style.display = 'block'; // Show results
+        }
+
+        // Helper function to format date-time strings
+        function formatDateTime(isoString) {
+            if (!isoString) return 'N/A';
+            try {
+                // Ensure the string is in a format Date.parse can reliably handle
+                // Sometimes the JSON might have a space before the millisecond, or no Z for UTC
+                const date = new Date(isoString.replace(' ', 'T')); 
+                if (isNaN(date.getTime())) { // Check for invalid date
+                    return 'Invalid Date';
+                }
+                return date.toLocaleString('en-US', { 
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit',
+                    hour12: false // Use 24-hour format
+                });
+            } catch (e) {
+                console.error("Error formatting date:", isoString, e);
+                return 'N/A (Format Error)';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const bib = urlParams.get('bib');
+
+            if (!bib) {
+                showMessage('Please provide a BIB number in the URL (e.g., ?bib=10023).');
+                return;
+            }
+
+            showMessage(`Loading results for BIB: ${bib}...`);
+
+            const jsonFilePath = `./${bib}.json`; // Path to your JSON files
+
+            fetch(jsonFilePath)
+                .then(response => {
+                    if (!response.ok) {
+                        if (response.status === 404) {
+                            throw new Error(`BIB ${bib} not found.`);
+                        } else {
+                            throw new Error(`Network error or problem loading data (Status: ${response.status}).`);
+                        }
+                    }
+                    return response.json();
+                })
+                .then(jsonData => {
+                    // Assuming the structure is consistent: data.data[0] contains the runner info
+                    if (!jsonData || !jsonData.data || !jsonData.data.data || jsonData.data.data.length === 0) {
+                        throw new Error('Invalid JSON data structure received.');
+                    }
+                    const runnerData = jsonData.data.data[0];
+                    const meta = runnerData.meta;
+
+                    if (!meta) {
+                        throw new Error('Missing "meta" information in JSON data.');
+                    }
+
+                    // Populate Participant Information
+                    document.getElementById('participant-name').textContent = runnerData.name || 'N/A';
+                    document.getElementById('bib-number').textContent = runnerData.bib || 'N/A';
+                    document.getElementById('event-category').textContent = runnerData.event || 'N/A';
+                    document.getElementById('gender').textContent = runnerData.gender || 'N/A';
+                    document.getElementById('age-group').textContent = runnerData.agegroup || 'N/A';
+
+                    // Populate Race Results
+                    document.getElementById('gun-time').textContent = meta['枪声成绩'] || 'N/A';
+                    document.getElementById('net-time').textContent = runnerData.nettime || 'N/A';
+                    document.getElementById('pace').textContent = runnerData.pace || 'N/A';
+                    document.getElementById('speed').textContent = runnerData.speed ? `${runnerData.speed} km/h` : 'N/A';
+
+                    // Populate Rankings
+                    const totalParticipants = meta['项目总人数'] || 'N/A';
+                    const ageGroupTotal = meta['年龄段总人数'] || 'N/A';
+
+                    document.getElementById('overall-gun-rank').textContent = meta['全部枪成绩排名'] ? `${meta['全部枪成绩排名']} / ${totalParticipants}` : 'N/A';
+                    document.getElementById('overall-net-rank').textContent = meta['全部净成绩排名'] ? `${meta['全部净成绩排名']} / ${totalParticipants}` : 'N/A';
+                    // Gender ranks are provided without an explicit overall gender total in the JSON, so display as just rank.
+                    document.getElementById('gender-gun-rank').textContent = meta['性别枪排名'] || 'N/A'; 
+                    document.getElementById('gender-net-rank').textContent = meta['性别净排名'] || 'N/A';
+                    document.getElementById('age-group-gun-rank').textContent = meta['年龄段枪排名'] ? `${meta['年龄段枪排名']} / ${ageGroupTotal}` : 'N/A';
+                    document.getElementById('age-group-net-rank').textContent = meta['年龄段净排名'] ? `${meta['年龄段净排名']} / ${ageGroupTotal}` : 'N/A';
+
+                    // Populate Checkpoints & Times
+                    document.getElementById('start-actual-time').textContent = formatDateTime(meta['起点-北京时间']);
+                    document.getElementById('7-2km-split-time').textContent = meta['7.2km'] ? `Split: ${meta['7.2km']} (from start)` : 'N/A';
+                    document.getElementById('7-2km-actual-time').textContent = meta['TP6/COP5-北京时间'] ? `Actual: ${formatDateTime(meta['TP6/COP5-北京时间'])}` : 'N/A';
+                    document.getElementById('finish-actual-time').textContent = formatDateTime(meta['终点-北京时间']);
+
+                    hideMessage(); // Hide loading message and show content
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showMessage(`Failed to load results: ${error.message}`, true);
+                });
+        });
+    </script>
+</body>
+</html>
